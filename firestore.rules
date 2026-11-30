@@ -1,0 +1,345 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         'email' in request.auth.token &&
+         request.auth.token.email == 'thozstorez1@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.balance is int && data.balance >= 0 && data.balance <= 1000000000 &&
+             data.totalSpent is int && data.totalSpent >= 0 && data.totalSpent <= 1000000000 &&
+             data.totalEarned is int && data.totalEarned >= 0 && data.totalEarned <= 1000000000 &&
+             (!('telegramUsername' in data) || (data.telegramUsername is string && data.telegramUsername.size() <= 64)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicSettings(data) {
+      return data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 60 &&
+             data.panelDomain is string && data.panelDomain.size() <= 200 &&
+             data.adminTelegramUsername is string && data.adminTelegramUsername.size() <= 64 &&
+             data.minWithdraw is int && data.minWithdraw >= 0 && data.minWithdraw <= 10000000 &&
+             data.price1gb is int && data.price1gb >= 0 && data.price1gb <= 100000000 &&
+             data.price2gb is int && data.price2gb >= 0 && data.price2gb <= 100000000 &&
+             data.price3gb is int && data.price3gb >= 0 && data.price3gb <= 100000000 &&
+             data.price4gb is int && data.price4gb >= 0 && data.price4gb <= 100000000 &&
+             data.price5gb is int && data.price5gb >= 0 && data.price5gb <= 100000000 &&
+             data.price6gb is int && data.price6gb >= 0 && data.price6gb <= 100000000 &&
+             data.price7gb is int && data.price7gb >= 0 && data.price7gb <= 100000000 &&
+             data.price8gb is int && data.price8gb >= 0 && data.price8gb <= 100000000 &&
+             data.price9gb is int && data.price9gb >= 0 && data.price9gb <= 100000000 &&
+             data.price10gb is int && data.price10gb >= 0 && data.price10gb <= 100000000 &&
+             data.priceUnli is int && data.priceUnli >= 0 && data.priceUnli <= 100000000 &&
+             data.priceAdp is int && data.priceAdp >= 0 && data.priceAdp <= 100000000 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdminSecrets(data) {
+      return data.panelDomain is string && data.panelDomain.size() <= 200 &&
+             data.pltaKey is string && data.pltaKey.size() <= 250 &&
+             data.pltcKey is string && data.pltcKey.size() <= 250 &&
+             data.nestId is int && data.nestId >= 0 && data.nestId <= 10000 &&
+             data.eggId is int && data.eggId >= 0 && data.eggId <= 10000 &&
+             data.locationId is int && data.locationId >= 0 && data.locationId <= 10000 &&
+             data.telegramBotToken is string && data.telegramBotToken.size() <= 200 &&
+             data.telegramAdminChatId is string && data.telegramAdminChatId.size() <= 64 &&
+             data.autoReportTelegram is bool &&
+             data.kipayBaseUrl is string && data.kipayBaseUrl.size() <= 200 &&
+             data.kipayMerchantCode is string && data.kipayMerchantCode.size() <= 120 &&
+             data.kipayApiKey is string && data.kipayApiKey.size() <= 250 &&
+             data.githubToken is string && data.githubToken.size() <= 250 &&
+             data.githubOwner is string && data.githubOwner.size() <= 100 &&
+             data.githubRepo is string && data.githubRepo.size() <= 100 &&
+             data.githubBranch is string && data.githubBranch.size() <= 64 &&
+             data.githubFilePath is string && data.githubFilePath.size() <= 150 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['BOT_WA', 'BOT_TELEGRAM', 'SCRIPT_HTML', 'LAINNYA'];
+    }
+
+    function isValidProduct(data) {
+      return data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 600 &&
+             data.price is int && data.price >= 0 && data.price <= 100000000 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 150 &&
+             data.downloadUrl is string && data.downloadUrl.size() <= 500 &&
+             data.active is bool &&
+             data.soldCount is int && data.soldCount >= 0 && data.soldCount <= 10000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubmission(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 600 &&
+             data.price is int && data.price >= 0 && data.price <= 100000000 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 150 &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 1000000000 &&
+             data.downloadUrl is string && data.downloadUrl.size() <= 500 &&
+             data.telegramSent is bool &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             data.adminNote is string && data.adminNote.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPurchase(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.itemType in ['PANEL', 'PRODUCT'] &&
+             data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 120 &&
+             data.tierOrCategory is string && data.tierOrCategory.size() >= 1 && data.tierOrCategory.size() <= 64 &&
+             data.amount is int && data.amount >= 0 && data.amount <= 100000000 &&
+             data.status in ['ACTIVE', 'PAID', 'PENDING', 'FAILED'] &&
+             (!('panelDomain' in data) || (data.panelDomain is string && data.panelDomain.size() <= 200)) &&
+             (!('panelUsername' in data) || (data.panelUsername is string && data.panelUsername.size() <= 80)) &&
+             (!('panelPassword' in data) || (data.panelPassword is string && data.panelPassword.size() <= 80)) &&
+             (!('serverId' in data) || (data.serverId is string && data.serverId.size() <= 64)) &&
+             (!('downloadUrl' in data) || (data.downloadUrl is string && data.downloadUrl.size() <= 500)) &&
+             data.telegramReported is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.txType in ['TOPUP_KIPAY', 'WITHDRAW'] &&
+             data.amount is int && data.amount >= 1000 && data.amount <= 100000000 &&
+             data.method is string && data.method.size() >= 1 && data.method.size() <= 40 &&
+             data.accountTarget is string && data.accountTarget.size() <= 100 &&
+             data.accountName is string && data.accountName.size() <= 100 &&
+             data.paymentUrl is string && data.paymentUrl.size() <= 500 &&
+             data.referenceId is string && data.referenceId.size() <= 100 &&
+             data.status in ['PENDING', 'PAID', 'FAILED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().balance == 0 &&
+                       incoming().totalSpent == 0 &&
+                       incoming().totalEarned == 0 &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'balance', 'totalSpent', 'totalEarned', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'balance', 'totalSpent', 'totalEarned', 'telegramUsername', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         (
+                           request.auth.uid == userId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'telegramUsername', 'updatedAt'])
+                         ) ||
+                         (
+                           request.auth.uid == userId &&
+                           incoming().balance < existing().balance &&
+                           incoming().balance >= 0 &&
+                           incoming().totalSpent >= existing().totalSpent &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'totalSpent', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               isValidId(settingId) &&
+                               incoming().keys().hasAll([
+                                 'storeName', 'panelDomain', 'adminTelegramUsername', 'minWithdraw',
+                                 'price1gb', 'price2gb', 'price3gb', 'price4gb', 'price5gb',
+                                 'price6gb', 'price7gb', 'price8gb', 'price9gb', 'price10gb',
+                                 'priceUnli', 'priceAdp', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'storeName', 'panelDomain', 'adminTelegramUsername', 'minWithdraw',
+                                 'price1gb', 'price2gb', 'price3gb', 'price4gb', 'price5gb',
+                                 'price6gb', 'price7gb', 'price8gb', 'price9gb', 'price10gb',
+                                 'priceUnli', 'priceAdp', 'updatedAt'
+                               ]) &&
+                               isValidPublicSettings(incoming());
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /admin_secrets/{secretId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() &&
+                               isValidId(secretId) &&
+                               incoming().keys().hasAll([
+                                 'panelDomain', 'pltaKey', 'pltcKey', 'nestId', 'eggId', 'locationId',
+                                 'telegramBotToken', 'telegramAdminChatId', 'autoReportTelegram',
+                                 'kipayBaseUrl', 'kipayMerchantCode', 'kipayApiKey',
+                                 'githubToken', 'githubOwner', 'githubRepo', 'githubBranch', 'githubFilePath',
+                                 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'panelDomain', 'pltaKey', 'pltcKey', 'nestId', 'eggId', 'locationId',
+                                 'telegramBotToken', 'telegramAdminChatId', 'autoReportTelegram',
+                                 'kipayBaseUrl', 'kipayMerchantCode', 'kipayApiKey',
+                                 'githubToken', 'githubOwner', 'githubRepo', 'githubBranch', 'githubFilePath',
+                                 'updatedAt'
+                               ]) &&
+                               isValidAdminSecrets(incoming());
+      allow delete: if isAdmin() && isValidId(secretId);
+    }
+
+    match /products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId) && (existing().active == true || existing().sellerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || existing().sellerId == request.auth.uid || isAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(productId) &&
+                       incoming().keys().hasAll(['sellerId', 'sellerName', 'title', 'category', 'description', 'price', 'fileName', 'downloadUrl', 'active', 'soldCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['sellerId', 'sellerName', 'title', 'category', 'description', 'price', 'fileName', 'downloadUrl', 'active', 'soldCount', 'createdAt', 'updatedAt']) &&
+                       isValidProduct(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(productId) &&
+                       isValidProduct(incoming()) &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         (
+                           existing().active == true &&
+                           incoming().sellerId == existing().sellerId &&
+                           incoming().soldCount == existing().soldCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['soldCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /submissions/{submissionId} {
+      allow get: if isSignedIn() && isValidId(submissionId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(submissionId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().keys().hasAll(['userId', 'sellerName', 'title', 'category', 'description', 'price', 'fileName', 'fileSizeBytes', 'downloadUrl', 'telegramSent', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sellerName', 'title', 'category', 'description', 'price', 'fileName', 'fileSizeBytes', 'downloadUrl', 'telegramSent', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       isValidSubmission(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(submissionId) &&
+                       isValidSubmission(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isAdmin() &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(submissionId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid && existing().status == 'PENDING'));
+    }
+
+    match /purchases/{purchaseId} {
+      allow get: if isSignedIn() && isValidId(purchaseId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(purchaseId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'itemType', 'itemName', 'tierOrCategory', 'amount', 'status', 'telegramReported', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'itemType', 'itemName', 'tierOrCategory', 'amount', 'status', 'panelDomain', 'panelUsername', 'panelPassword', 'serverId', 'downloadUrl', 'telegramReported', 'createdAt', 'updatedAt']) &&
+                       isValidPurchase(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(purchaseId) &&
+                       isValidPurchase(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         (
+                           existing().userId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['telegramReported', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(purchaseId);
+    }
+
+    match /transactions/{txId} {
+      allow get: if isSignedIn() && isValidId(txId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(txId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().keys().hasAll(['userId', 'txType', 'amount', 'method', 'accountTarget', 'accountName', 'paymentUrl', 'referenceId', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'txType', 'amount', 'method', 'accountTarget', 'accountName', 'paymentUrl', 'referenceId', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidTransaction(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(txId) &&
+                       isValidTransaction(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentUrl', 'referenceId', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(txId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

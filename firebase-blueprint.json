@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and IDR wallet balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "balance": { "type": "integer", "description": "Wallet balance in IDR" },
+        "totalSpent": { "type": "integer" },
+        "totalEarned": { "type": "integer" },
+        "telegramUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "balance", "totalSpent", "totalEarned", "createdAt", "updatedAt"]
+    },
+    "PublicSettings": {
+      "title": "PublicSettings",
+      "description": "Publicly readable store metadata and Pterodactyl panel tier pricing.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "panelDomain": { "type": "string" },
+        "adminTelegramUsername": { "type": "string" },
+        "minWithdraw": { "type": "integer" },
+        "price1gb": { "type": "integer" },
+        "price2gb": { "type": "integer" },
+        "price3gb": { "type": "integer" },
+        "price4gb": { "type": "integer" },
+        "price5gb": { "type": "integer" },
+        "price6gb": { "type": "integer" },
+        "price7gb": { "type": "integer" },
+        "price8gb": { "type": "integer" },
+        "price9gb": { "type": "integer" },
+        "price10gb": { "type": "integer" },
+        "priceUnli": { "type": "integer" },
+        "priceAdp": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "storeName", "panelDomain", "adminTelegramUsername", "minWithdraw",
+        "price1gb", "price2gb", "price3gb", "price4gb", "price5gb",
+        "price6gb", "price7gb", "price8gb", "price9gb", "price10gb",
+        "priceUnli", "priceAdp", "updatedAt"
+      ]
+    },
+    "AdminIntegrationSecrets": {
+      "title": "AdminIntegrationSecrets",
+      "description": "Admin-only API credentials for Pterodactyl (PLTA/PLTC), Telegram Bot, Kipay, and GitHub.",
+      "type": "object",
+      "properties": {
+        "panelDomain": { "type": "string" },
+        "pltaKey": { "type": "string" },
+        "pltcKey": { "type": "string" },
+        "nestId": { "type": "integer" },
+        "eggId": { "type": "integer" },
+        "locationId": { "type": "integer" },
+        "telegramBotToken": { "type": "string" },
+        "telegramAdminChatId": { "type": "string" },
+        "autoReportTelegram": { "type": "boolean" },
+        "kipayBaseUrl": { "type": "string" },
+        "kipayMerchantCode": { "type": "string" },
+        "kipayApiKey": { "type": "string" },
+        "githubToken": { "type": "string" },
+        "githubOwner": { "type": "string" },
+        "githubRepo": { "type": "string" },
+        "githubBranch": { "type": "string" },
+        "githubFilePath": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "panelDomain", "pltaKey", "pltcKey", "nestId", "eggId", "locationId",
+        "telegramBotToken", "telegramAdminChatId", "autoReportTelegram",
+        "kipayBaseUrl", "kipayMerchantCode", "kipayApiKey",
+        "githubToken", "githubOwner", "githubRepo", "githubBranch", "githubFilePath",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace ZIP/Bot WA/Bot Telegram/Script product.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["BOT_WA", "BOT_TELEGRAM", "SCRIPT_HTML", "LAINNYA"] },
+        "description": { "type": "string" },
+        "price": { "type": "integer" },
+        "fileName": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "active": { "type": "boolean" },
+        "soldCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "title", "category", "description", "price", "fileName", "downloadUrl", "active", "soldCount", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "User-submitted ZIP/script file sent to Admin Telegram for approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["BOT_WA", "BOT_TELEGRAM", "SCRIPT_HTML", "LAINNYA"] },
+        "description": { "type": "string" },
+        "price": { "type": "integer" },
+        "fileName": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "downloadUrl": { "type": "string" },
+        "telegramSent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sellerName", "title", "category", "description", "price", "fileName", "fileSizeBytes", "downloadUrl", "telegramSent", "status", "adminNote", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "User purchase record for Pterodactyl panels or digital ZIP products.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["PANEL", "PRODUCT"] },
+        "itemName": { "type": "string" },
+        "tierOrCategory": { "type": "string" },
+        "amount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAID", "PENDING", "FAILED"] },
+        "panelDomain": { "type": "string" },
+        "panelUsername": { "type": "string" },
+        "panelPassword": { "type": "string" },
+        "serverId": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "telegramReported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemName", "tierOrCategory", "amount", "status", "telegramReported", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Kipay top-up and withdrawal request records.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "txType": { "type": "string", "enum": ["TOPUP_KIPAY", "WITHDRAW"] },
+        "amount": { "type": "integer" },
+        "method": { "type": "string" },
+        "accountTarget": { "type": "string" },
+        "accountName": { "type": "string" },
+        "paymentUrl": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "txType", "amount", "method", "accountTarget", "accountName", "paymentUrl", "referenceId", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles and IDR balances"
+    },
+    "/app_settings/{settingId}": {
+      "schema": "PublicSettings",
+      "description": "Publicly readable pricing and store config"
+    },
+    "/admin_secrets/{secretId}": {
+      "schema": "AdminIntegrationSecrets",
+      "description": "Admin-only integration keys (PLTA, PLTC, Telegram, Kipay, GitHub)"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Digital marketplace products (Bot WA/Telegram ZIPs)"
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "User-submitted files awaiting admin approval"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": "Purchase",
+      "description": "Purchase records for panels and digital products"
+    },
+    "/transactions/{txId}": {
+      "schema": "WalletTransaction",
+      "description": "Kipay top-ups and withdrawal requests"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminRecord",
+      "description": "Admin UID allowlist"
+    }
+  }
+}

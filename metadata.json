@@ -1,0 +1,6 @@
+{
+  "name": "PanelKu Hub",
+  "description": "Dashboard panel Pterodactyl, marketplace bot WA/Telegram, integrasi Kipay, GitHub HTML export, dan kontrol admin Telegram.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
